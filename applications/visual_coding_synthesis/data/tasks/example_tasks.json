@@ -1,0 +1,5 @@
+[
+  "用 Python 生成 1~20 的斐波那契数列，打印它们，并把数字写入 fib.txt",
+  "用 Python 绘制 y = sin(x) 在 [0, 2π] 上的曲线并保存为 sine.png",
+  {"id": "multiplication-table", "query": "用 Python 输出 1 到 9 的乘法表，写入 table.txt 并打印前 3 行", "rounds": 4}
+]

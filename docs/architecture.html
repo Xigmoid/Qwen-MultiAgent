@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Qwen-MultiAgent 架构图</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC",
+                 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+  .frame { padding: 14px; width: 1148px; }
+  .panel {
+    position: relative;
+    width: 1120px;
+    height: 468px;
+    border-radius: 18px;
+    border: 1px solid #e5eaf1;
+    background-color: #fbfcfe;
+    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+    background-size: 18px 18px;
+    overflow: hidden;
+  }
+  .mono { font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; }
+  .card {
+    position: absolute;
+    background: #ffffff;
+    border: 1px solid var(--edge, #e2e8f0);
+    border-radius: 14px;
+    box-shadow: 0 12px 26px -16px rgba(15, 23, 42, .28), 0 1px 2px rgba(15, 23, 42, .04);
+    padding: 11px 16px 11px 18px;
+    overflow: hidden;
+  }
+  .card.accent::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+  }
+  .kicker {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .chip {
+    font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill {
+    font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    line-height: 1;
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: var(--tint);
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .agent-title { display: flex; align-items: baseline; gap: 8px; }
+  .agent-title .name { font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; font-size: 15px; font-weight: 700; }
+  .agent-title .kind { font-size: 11.5px; color: #64748b; }
+  .agent-sub { margin-top: 3px; font-size: 11.5px; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="panel">
+
+    <!-- CLI -->
+    <div class="card" style="left:340px;top:24px;width:440px;height:56px;border-radius:16px;background:#0f172a;border-color:#0f172a;
+                            display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px;
+                            box-shadow:0 16px 30px -16px rgba(2,6,23,.55);">
+      <span class="mono" style="font-size:10px;font-weight:700;letter-spacing:.1em;color:#7dd3fc;background:#1e293b;
+                               border:1px solid #334155;border-radius:6px;padding:4px 7px;">CLI</span>
+      <span class="mono" style="font-size:14.5px;font-weight:600;color:#f8fafc;">python -m multiagent</span>
+      <span style="width:1px;height:18px;background:#334155;"></span>
+      <span class="mono" style="font-size:12px;color:#94a3b8;">list · run · chat</span>
+    </div>
+
+    <!-- Registry -->
+    <div class="card accent" style="--accent:#4f46e5;--edge:#dde2fb;left:280px;top:104px;width:560px;height:86px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div class="kicker">Agent Platform · 注册表</div>
+          <div class="mono" style="font-size:15.5px;font-weight:700;line-height:1.2;">multiagent.registry</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <span class="chip">@register_agent</span>
+          <span class="chip">AgentSpec</span>
+        </div>
+      </div>
+      <div class="mono" style="margin-top:6px;font-size:11px;color:#64748b;">create_agent(name, **kwargs) · list_agents()</div>
+    </div>
+
+    <!-- Built-in Agent: deep_research -->
+    <div class="card accent" style="--accent:#6d28d9;--edge:#e3d9fb;left:40px;top:232px;width:330px;height:128px;">
+      <div class="kicker">Built-in Agent</div>
+      <div class="agent-title"><span class="name">deep_research</span><span class="kind">深度研究</span></div>
+      <div class="agent-sub">搜索 · 精读 · 笔记 · 带引用报告</div>
+      <div class="pills" style="margin-top:8px;--accent:#6d28d9;--tint:#f5f3ff;">
+        <span class="pill">web_search</span>
+        <span class="pill">read_webpage</span>
+        <span class="pill">search_local_docs</span>
+        <span class="pill">research_notes</span>
+      </div>
+    </div>
+
+    <!-- Built-in Agent: visual_coding -->
+    <div class="card accent" style="--accent:#059669;--edge:#c9eee0;left:395px;top:232px;width:330px;height:128px;">
+      <div class="kicker">Built-in Agent</div>
+      <div class="agent-title"><span class="name">visual_coding</span><span class="kind">视觉编程</span></div>
+      <div class="agent-sub">coder + verifier 双 Agent 循环</div>
+      <div class="pills" style="margin-top:8px;--accent:#059669;--tint:#ecfdf5;">
+        <span class="pill">coder</span>
+        <span class="pill">verifier</span>
+        <span class="pill">CodeEnvironment</span>
+        <span class="pill">APPROVED</span>
+        <span class="pill">subprocess</span>
+      </div>
+    </div>
+
+    <!-- Built-in Agent: assistant -->
+    <div class="card accent" style="--accent:#0284c7;--edge:#cfe6f8;left:750px;top:232px;width:330px;height:128px;">
+      <div class="kicker">Built-in Agent</div>
+      <div class="agent-title"><span class="name">assistant</span><span class="kind">通用基线</span></div>
+      <div class="agent-sub">Qwen-Agent Assistant · 可选工具</div>
+      <div class="pills" style="margin-top:8px;--accent:#0284c7;--tint:#f0f9ff;">
+        <span class="pill">Assistant</span>
+        <span class="pill">agent.tools</span>
+        <span class="pill">files</span>
+        <span class="pill">RAG</span>
+        <span class="pill">code_interpreter</span>
+      </div>
+    </div>
+
+    <!-- Foundation -->
+    <div class="card accent" style="--accent:#c2410c;--edge:#fbd8bf;background:#fffaf5;left:40px;top:382px;width:1040px;height:62px;
+                                display:flex;align-items:center;gap:16px;padding:0 18px 0 24px;">
+      <div style="min-width:132px;">
+        <div class="kicker">Foundation</div>
+        <div class="mono" style="font-size:14.5px;font-weight:700;line-height:1.15;">qwen_agent</div>
+      </div>
+      <div style="width:1px;height:30px;background:#f0d6c3;"></div>
+      <div style="font-size:12px;color:#475569;">Qwen-Agent 0.0.34 本体 · Agent / LLM / Tools / Memory · Apache-2.0</div>
+      <div style="margin-left:auto;">
+        <span class="chip">run(messages) → Iterator[List[Message]]</span>
+      </div>
+    </div>
+
+    <!-- Connectors -->
+    <svg width="1120" height="468" viewBox="0 0 1120 468" fill="none"
+         style="position:absolute;inset:0;pointer-events:none;">
+      <defs>
+        <linearGradient id="bus" x1="205" y1="0" x2="915" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#7c3aed"/>
+          <stop offset="0.5" stop-color="#10b981"/>
+          <stop offset="1" stop-color="#0ea5e9"/>
+        </linearGradient>
+        <marker id="ah-slate" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/>
+        </marker>
+        <marker id="ah-indigo" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#6366f1"/>
+        </marker>
+        <marker id="ah-violet" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#7c3aed"/>
+        </marker>
+        <marker id="ah-emerald" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#10b981"/>
+        </marker>
+        <marker id="ah-sky" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#0ea5e9"/>
+        </marker>
+      </defs>
+
+      <!-- CLI -> registry -->
+      <line x1="560" y1="80" x2="560" y2="101" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah-slate)"/>
+
+      <!-- registry -> three agents -->
+      <line x1="560" y1="190" x2="560" y2="211" stroke="#6366f1" stroke-width="1.8"/>
+      <path d="M205,213 H915" stroke="url(#bus)" stroke-width="1.8"/>
+      <line x1="205" y1="213" x2="205" y2="229" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#ah-violet)"/>
+      <line x1="560" y1="213" x2="560" y2="229" stroke="#10b981" stroke-width="1.8" marker-end="url(#ah-emerald)"/>
+      <line x1="915" y1="213" x2="915" y2="229" stroke="#0ea5e9" stroke-width="1.8" marker-end="url(#ah-sky)"/>
+      <circle cx="560" cy="213" r="3.2" fill="#ffffff" stroke="#6366f1" stroke-width="1.8"/>
+
+      <!-- agents -> foundation -->
+      <line x1="205" y1="360" x2="205" y2="379" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#ah-violet)"/>
+      <line x1="560" y1="360" x2="560" y2="379" stroke="#10b981" stroke-width="1.8" marker-end="url(#ah-emerald)"/>
+      <line x1="915" y1="360" x2="915" y2="379" stroke="#0ea5e9" stroke-width="1.8" marker-end="url(#ah-sky)"/>
+      <circle cx="205" cy="382" r="4" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+      <circle cx="560" cy="382" r="4" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+      <circle cx="915" cy="382" r="4" fill="#ffffff" stroke="#0ea5e9" stroke-width="2"/>
+    </svg>
+  </div>
+</div>
+</body>
+</html>
